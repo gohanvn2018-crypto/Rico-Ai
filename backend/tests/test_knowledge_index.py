@@ -35,8 +35,8 @@ def test_index_persists_and_returns_source_provenance(tmp_path):
     assert hits[0].start_line == 1
 
 
-def test_search_treats_query_as_terms_not_fts_syntax():
-    index = KnowledgeIndex(SQLiteKnowledgeStore(":memory:"))
+def test_search_treats_query_as_terms_not_fts_syntax(tmp_path):
+    index = KnowledgeIndex(SQLiteKnowledgeStore(str(tmp_path / "safe-query.sqlite3")))
     index.ingest(make_document())
     assert index.search('greet OR "hello"') == []
 
