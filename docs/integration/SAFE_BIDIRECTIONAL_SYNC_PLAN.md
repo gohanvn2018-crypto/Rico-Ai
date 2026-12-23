@@ -193,11 +193,11 @@ This layout is proposed. The current inventory task creates this plan, a normali
 Acceptance: valid records pass; invalid, sensitive or ambiguous records are rejected or quarantined.
 
 ### Phase C — Read-only GitHub ingestion
-- [ ] Implement a repository connector with explicit allowlisted paths.
-- [ ] Pin imports to commit SHA and record provenance.
+- [x] Add an initial Python read-only connector with an exact path allowlist (runtime verification pending).
+- [x] Resolve refs to a full commit SHA and attach source path, blob SHA, source URL, retrieval time and SHA-256 content hash.
 - [ ] Add incremental change detection and retry handling.
 - [ ] Add prompt-injection isolation tests.
-Acceptance: repeat imports are idempotent; source changes are traceable; no write permission is needed.
+Acceptance: repeat imports are idempotent; source changes are traceable; no write permission is needed. Initial connector code and mocked unit tests are present; tests and CI have not yet been executed on this branch.
 
 ### Phase D — Reviewed publishing
 - [ ] Implement an export queue for approved records.
