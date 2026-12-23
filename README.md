@@ -55,6 +55,7 @@ Rico AI bắt đầu bằng kiến trúc **Modular Monolith**.
 - [Security Specification](docs/security/SECURITY.md)
 - [Development Guide](docs/development/DEVELOPMENT_GUIDE.md)
 - [Development Roadmap](docs/ROADMAP.md)
+- [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 
 ## 5. Nguyên tắc an toàn và chất lượng
 
