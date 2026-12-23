@@ -36,3 +36,16 @@ def test_workspace_and_project_names_cannot_be_blank(client):
     workspace = client.post("/api/v1/workspaces", headers=headers, json={"name": "Valid"}).json()
     response = client.post(f"/api/v1/workspaces/{workspace['id']}/projects", headers=headers, json={"name": "   "})
     assert response.status_code == 422
+
+
+
+def test_patch_rejects_null_required_fields_but_can_clear_description(client):
+    token = create_user(client, "null-check@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    workspace = client.post("/api/v1/workspaces", headers=headers, json={"name": "Workspace", "description": "temporary"}).json()
+    assert client.patch(f"/api/v1/workspaces/{workspace['id']}", headers=headers, json={"name": None}).status_code == 422
+    cleared = client.patch(f"/api/v1/workspaces/{workspace['id']}", headers=headers, json={"description": None})
+    assert cleared.status_code == 200
+    assert cleared.json()["description"] is None
+    project = client.post(f"/api/v1/workspaces/{workspace['id']}/projects", headers=headers, json={"name": "Project"}).json()
+    assert client.patch(f"/api/v1/projects/{project['id']}", headers=headers, json={"status": None}).status_code == 422
