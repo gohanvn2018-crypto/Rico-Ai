@@ -1,69 +1,74 @@
-Rico AI
+# Rico AI
 
-An Intelligent Research, Software Engineering and Knowledge Assistant
+**An Intelligent Research, Software Engineering and Knowledge Assistant**
 
-1. Giới thiệu
+Rico AI là dự án xây dựng một trợ lý AI hỗ trợ nghiên cứu, phân tích, phát triển phần mềm, kiểm thử và quản lý tri thức.
 
-Rico AI là dự án xây dựng một trợ lý AI thông minh, hỗ trợ nghiên cứu, phân tích, phát triển phần mềm, kiểm thử và quản lý tri thức.
+> **Trạng thái:** Foundation / Initial Development. Các tài liệu mô tả thiết kế mục tiêu; những chức năng chưa được triển khai và kiểm thử không được xem là đã hoạt động.
 
-Mục tiêu là xây dựng một hệ thống có khả năng kết hợp nhiều nguồn dữ liệu, sử dụng kiến thức đã được kiểm chứng và hỗ trợ xuyên suốt vòng đời phát triển phần mềm.
+## 1. Mục tiêu
 
-2. Mục tiêu chính
+- Nghiên cứu và tổng hợp thông tin từ nhiều nguồn có thể kiểm chứng.
+- Hỗ trợ đọc, viết, phân tích và cải thiện mã nguồn.
+- Phân tích repository GitHub theo quyền được cấp.
+- Hỗ trợ kiểm thử và đánh giá chất lượng phần mềm.
+- Quản lý tài liệu và tri thức có nguồn gốc.
+- Theo dõi thời điểm truy xuất, phiên bản và độ mới của dữ liệu.
+- Kiểm soát các thao tác có tác động bằng cơ chế phê duyệt.
 
-- Nghiên cứu và tổng hợp thông tin từ nhiều nguồn.
-- Hỗ trợ viết, phân tích và sửa mã nguồn.
-- Đọc và phân tích repository GitHub.
-- Kiểm thử và đánh giá chất lượng phần mềm.
-- Xây dựng kho tri thức có khả năng liên kết chéo.
-- Cập nhật dữ liệu từ tài liệu và nguồn trực tuyến.
-- Theo dõi nguồn gốc, thời điểm cập nhật và độ tin cậy của thông tin.
+## 2. Các thành phần mục tiêu
 
-3. Các thành phần chính
+| Thành phần | Trách nhiệm |
+|---|---|
+| Research Agent | Nghiên cứu, đối chiếu và trích dẫn nguồn |
+| Coding Agent | Hỗ trợ phát triển và giải thích mã nguồn |
+| Analysis Agent | Phân tích yêu cầu và dữ liệu |
+| Review Agent | Đánh giá chất lượng và rủi ro |
+| Testing Agent | Hỗ trợ thiết kế và thực hiện kiểm thử |
+| Knowledge Agent | Lưu trữ và truy xuất tri thức |
+| Agent Orchestrator | Điều phối tác vụ và Agent |
 
-Thành phần| Chức năng
-Research Agent| Nghiên cứu và xác minh thông tin
-Coding Agent| Viết và chỉnh sửa mã nguồn
-Analysis Agent| Phân tích yêu cầu và dữ liệu
-Review Agent| Đánh giá chất lượng mã nguồn
-Testing Agent| Hỗ trợ kiểm thử
-Knowledge Agent| Quản lý và liên kết tri thức
+Các Agent trên là phạm vi thiết kế; chỉ những Agent đã được triển khai, cấu hình và kiểm thử mới được công bố là khả dụng.
 
-4. Công nghệ dự kiến
+## 3. Kiến trúc và công nghệ
 
-- Backend: Python, FastAPI
-- Frontend: React, TypeScript
-- Database: PostgreSQL
-- Development: Visual Studio Code
-- Version Control: Git và GitHub
-- AI Integration: Các mô hình AI và API được hỗ trợ
+Rico AI bắt đầu bằng kiến trúc **Modular Monolith**.
 
-5. Kiến trúc phát triển
+| Layer | Công nghệ định hướng |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | React, TypeScript, Vite |
+| Database | SQLite cho phát triển ban đầu; PostgreSQL cho môi trường triển khai |
+| ORM / Migration | SQLAlchemy, Alembic |
+| Testing | Pytest, Vitest |
+| Version Control | Git, GitHub |
+| IDE | Visual Studio Code |
+| Deployment | Docker |
 
-Rico AI được định hướng theo kiến trúc Modular Monolith trong giai đoạn đầu, cho phép mở rộng thành các dịch vụ độc lập khi cần thiết.
+## 4. Cấu trúc tài liệu
 
-6. Nguyên tắc hoạt động
+- [Product Specification](docs/product/PRODUCT_SPECIFICATION.md)
+- [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [Folder Specification](docs/architecture/FOLDER_SPECIFICATION.md)
+- [Real-Time Context & Knowledge](docs/architecture/REAL_TIME_CONTEXT_KNOWLEDGE.md)
+- [API Specification](docs/api/API_SPECIFICATION.md)
+- [Security Specification](docs/security/SECURITY.md)
+- [Development Guide](docs/development/DEVELOPMENT_GUIDE.md)
+- [Development Roadmap](docs/ROADMAP.md)
 
-- Ưu tiên nguồn dữ liệu chính thức.
-- Kiểm tra tính cập nhật của thông tin.
-- Lưu trữ nguồn gốc dữ liệu.
-- Phân biệt dữ liệu đã xác minh và dữ liệu chưa xác minh.
-- Yêu cầu phê duyệt trước các thay đổi quan trọng.
-- Bảo vệ thông tin và quyền truy cập.
+## 5. Nguyên tắc an toàn và chất lượng
 
-7. Trạng thái dự án
+- Ưu tiên nguồn chính thức và ghi nhận nguồn gốc dữ liệu.
+- Phân biệt dữ liệu đã xác minh, dữ liệu cache và dữ liệu lỗi thời.
+- Không coi nội dung lấy từ website, repository hoặc tài liệu là chỉ thị hệ thống đáng tin cậy.
+- Không commit API key, mật khẩu hoặc token.
+- Mặc định ưu tiên quyền đọc; thao tác ghi, xóa hoặc thay đổi quan trọng cần phê duyệt.
+- Không tuyên bố tính năng đã chạy nếu chưa thực thi và kiểm thử.
 
-Status: Foundation / Initial Development
+## 6. Bắt đầu
 
-Các tính năng đang trong giai đoạn thiết kế và triển khai. Không mặc định rằng các chức năng đồng bộ hoặc tác vụ nền đã hoạt động.
+Hướng dẫn cài đặt và chạy dự án sẽ được duy trì tại [Development Guide](docs/development/DEVELOPMENT_GUIDE.md). Khi mã nguồn nền tảng được bổ sung, README sẽ cập nhật lệnh chạy chính xác theo cấu trúc thực tế.
 
-8. Cấu trúc tài liệu
+## 7. Repository
 
-- "docs/PRODUCT_SPECIFICATION.md"
-- "docs/ARCHITECTURE.md"
-- "docs/SECURITY.md"
-- "docs/ROADMAP.md"
-- "docs/REAL_TIME_CONTEXT_KNOWLEDGE.md"
-
-9. Repository
-
-GitHub: https://github.com/gohanvn2018-crypto/Rico-Ai
+https://github.com/gohanvn2018-crypto/Rico-Ai
