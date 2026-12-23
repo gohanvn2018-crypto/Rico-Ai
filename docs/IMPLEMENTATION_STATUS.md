@@ -51,7 +51,7 @@ Knowledge and GitHub indexing endpoints require `X-API-Key`. GitHub acquisition 
 
 ## 5. Verification
 
-Tests have been committed but have not yet been confirmed as passing in GitHub Actions. The connector has not returned a workflow run for this branch/PR at the time of this update. Do not call this branch CI-green until a successful run is visible.
+GitHub Actions run [#20](https://github.com/gohanvn2018-crypto/Rico-Ai/actions/runs/51250375284) validated code commit `38e6cad4588ce2d58eea664bb428406e637d09b2`: backend tests passed and frontend production build passed. An earlier run exposed one invalid-repository validation test; the repository-name validator was tightened and the subsequent run passed. Documentation-only changes after that tested code commit must still pass CI before merge.
 
 ## 6. Local verification (Windows PowerShell)
 
