@@ -34,7 +34,7 @@ class GitHubSourceError(RuntimeError):
 
 
 class GitHubSourceCollector:
-    """Collect text files from one explicitly allow-listed repository at a pinned commit."""
+    """Collect text files from explicitly allow-listed repositories, read-only."""
 
     def __init__(
         self,
@@ -60,17 +60,34 @@ class GitHubSourceCollector:
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
 
-    def _get_json(self, path: str) -> dict[str, Any]:
+    def _request(self, path: str) -> httpx.Response:
         response = self.client.get(path, headers=self._headers())
         if response.status_code == 404:
             raise GitHubSourceError("Repository or source object was not found, or access was not granted.")
-        if response.status_code in (401, 403):
+        if response.status_code in (401, 403, 429):
+            if response.headers.get("X-RateLimit-Remaining") == "0" or response.status_code == 429:
+                raise GitHubSourceError("GitHub API rate limit reached. Retry after the rate-limit reset.")
             raise GitHubSourceError("GitHub denied access. Check token permissions and API rate limits.")
         response.raise_for_status()
-        payload = response.json()
+        return response
+
+    def _get_json(self, path: str) -> dict[str, Any]:
+        payload = self._request(path).json()
         if not isinstance(payload, dict):
             raise GitHubSourceError("GitHub returned an unexpected response.")
         return payload
+
+    def _get_list(self, path: str) -> list[dict[str, Any]]:
+        payload = self._request(path).json()
+        if not isinstance(payload, list) or any(not isinstance(item, dict) for item in payload):
+            raise GitHubSourceError("GitHub returned an unexpected collection response.")
+        return payload
+
+    def _validate_repository(self, repository: str) -> None:
+        if not _REPOSITORY_RE.fullmatch(repository):
+            raise GitHubSourceError("Repository must use owner/name format.")
+        if repository.lower() not in self.allowed_repositories:
+            raise GitHubSourceError("Repository is not allow-listed. Explicitly authorize it before indexing.")
 
     @staticmethod
     def _is_indexable(path: str) -> bool:
@@ -83,12 +100,52 @@ class GitHubSourceCollector:
             return False
         return candidate.suffix.lower() in _ALLOWED_SUFFIXES
 
-    def collect(self, repository: str) -> dict[str, int | str]:
-        if not _REPOSITORY_RE.fullmatch(repository):
-            raise GitHubSourceError("Repository must use owner/name format.")
-        if repository.lower() not in self.allowed_repositories:
-            raise GitHubSourceError("Repository is not allow-listed. Explicitly authorize it before indexing.")
+    def discover_refs(self, repository: str, commit_limit: int = 20) -> dict[str, Any]:
+        """Return bounded branch, tag and recent-commit metadata without indexing blobs."""
+        self._validate_repository(repository)
+        bounded_commit_limit = max(1, min(commit_limit, 50))
+        repo_data = self._get_json(f"/repos/{repository}")
+        default_branch = repo_data.get("default_branch")
+        if not isinstance(default_branch, str) or not default_branch:
+            raise GitHubSourceError("Repository metadata does not include a default branch.")
 
+        branches = self._get_list(f"/repos/{repository}/branches?per_page=100&page=1")
+        tags = self._get_list(f"/repos/{repository}/tags?per_page=100&page=1")
+        commits = self._get_list(
+            f"/repos/{repository}/commits?per_page={bounded_commit_limit}&page=1"
+        )
+        return {
+            "repository": repository,
+            "default_branch": default_branch,
+            "branches": [
+                {"name": item.get("name"), "commit_sha": (item.get("commit") or {}).get("sha")}
+                for item in branches
+                if isinstance(item.get("name"), str)
+                and isinstance((item.get("commit") or {}).get("sha"), str)
+            ],
+            "tags": [
+                {"name": item.get("name"), "commit_sha": (item.get("commit") or {}).get("sha")}
+                for item in tags
+                if isinstance(item.get("name"), str)
+                and isinstance((item.get("commit") or {}).get("sha"), str)
+            ],
+            "recent_commits": [
+                {
+                    "sha": item.get("sha"),
+                    "html_url": item.get("html_url"),
+                    "message": ((item.get("commit") or {}).get("message") or "").splitlines()[0][:200],
+                    "committed_at": (((item.get("commit") or {}).get("committer") or {}).get("date")),
+                }
+                for item in commits
+                if isinstance(item.get("sha"), str)
+            ],
+            "commit_limit": bounded_commit_limit,
+            "history_complete": False,
+            "note": "Metadata preview only; this endpoint does not fetch historical file contents or index commits.",
+        }
+
+    def collect(self, repository: str) -> dict[str, int | str]:
+        self._validate_repository(repository)
         repo_data = self._get_json(f"/repos/{repository}")
         default_branch = repo_data.get("default_branch")
         if not isinstance(default_branch, str) or not default_branch:
