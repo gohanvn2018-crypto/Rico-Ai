@@ -81,9 +81,9 @@ Các công nghệ có thể được điều chỉnh theo kết quả thử nghi
 - [x] Xây dựng Development Guide.
 - [x] Xây dựng API Specification.
 - [x] Xây dựng Real-Time Context & Knowledge Specification.
-- [ ] Hoàn thiện Roadmap.
-- [ ] Kiểm tra tính nhất quán giữa các tài liệu.
-- [ ] Chốt kiến trúc phiên bản đầu tiên.
+- [x] Hoàn thiện Roadmap.
+- [x] Kiểm tra tính nhất quán giữa các tài liệu.
+- [x] Chốt kiến trúc phiên bản đầu tiên.
 
 ### Deliverables
 
@@ -579,3 +579,6 @@ Sau phiên bản 1.0, Rico AI có thể mở rộng:
 | Last Updated | 2026-12-23 |
 
 **End of Document.**
+
+**Phase 0 review note (2026-12-23):** Repository paths have been normalized; README links now point to canonical document locations; Folder Specification is aligned with the Modular Monolith layout; API endpoint suffixes are explicitly resolved under `/api/v1`. Phase 1 remains in progress until the backend scaffold, database setup and automated tests are implemented and executed.
+
