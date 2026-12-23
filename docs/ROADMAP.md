@@ -124,11 +124,11 @@ Các công nghệ có thể được điều chỉnh theo kết quả thử nghi
 - Database kết nối thành công.
 - Có tài liệu API tự động.
 
-**Completion Criteria:** Các API nền tảng, migration SQLite, backend tests và frontend build đã vượt qua GitHub Actions run #51366451229 trên draft PR #3. Chưa hợp nhất vào `main`; PostgreSQL runtime, frontend auth integration và security hardening còn lại chưa hoàn thành.
+**Completion Criteria:** Các API nền tảng, migration SQLite, backend tests và frontend build đã vượt qua GitHub Actions run #51367128922 trên draft PR #3. Chưa hợp nhất vào `main`; PostgreSQL runtime, frontend auth integration và security hardening còn lại chưa hoàn thành.
 
 ---
 
-**Foundation delivery note (2026-12-23):** Initial FastAPI and React/TypeScript scaffolds were followed by Phase 1 database, basic authentication, workspace and project APIs on draft PR #3. CI run #51366451229 passed migrations, backend tests and frontend production build. The changes are not merged to `main`; production authentication hardening, frontend integration and AI features remain incomplete. See [Implementation Status](IMPLEMENTATION_STATUS.md).
+**Foundation delivery note (2026-12-23):** Initial FastAPI and React/TypeScript scaffolds were followed by Phase 1 database, basic authentication, workspace and project APIs on draft PR #3. CI run #51367128922 passed migrations, backend tests and frontend production build. The changes are not merged to `main`; production authentication hardening, frontend integration and AI features remain incomplete. See [Implementation Status](IMPLEMENTATION_STATUS.md).
 
 ## PHASE 2 – FRONTEND APPLICATION
 

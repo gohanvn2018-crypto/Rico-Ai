@@ -55,7 +55,7 @@ For PostgreSQL, set `DATABASE_URL` to a SQLAlchemy URL using the psycopg 3 diale
 
 ## Verification evidence
 
-GitHub Actions run [#51366451229](https://github.com/gohanvn2018-crypto/Rico-Ai/actions/runs/51366451229) completed successfully on commit `ba8b635f4e3f97a52264a2750118a6364a772bc5`. The backend job installed dependencies, applied Alembic migrations and passed pytest. The frontend job installed dependencies and completed the production build. This verifies CI on the draft PR branch; it does not prove deployment on the user's PC or a production PostgreSQL service.
+GitHub Actions run [#51367128922](https://github.com/gohanvn2018-crypto/Rico-Ai/actions/runs/51367128922) completed successfully on code-bearing commit `4574ca6b92d2b3950b7bdcee64c9fd0b151dd00b`. A later commit updated documentation only. The backend job installed dependencies, applied Alembic migrations and passed pytest. The frontend job installed dependencies and completed the production build. This verifies CI on the draft PR branch; it does not prove deployment on the user's PC or a production PostgreSQL service.
 
 ## Explicit limitations — not delivered by this phase
 

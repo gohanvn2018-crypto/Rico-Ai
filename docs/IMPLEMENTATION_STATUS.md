@@ -3,7 +3,7 @@
 **Document ID:** RICO-STATUS-001  
 **Version:** 0.1.0  
 **Last reviewed:** 2026-12-23  
-**Overall status:** Phase 1 core backend implemented on `feature/phase1-core-backend`; GitHub Actions run #51366451229 passed. Changes remain in draft PR #3 and are not merged to `main`.
+**Overall status:** Phase 1 core backend implemented on `feature/phase1-core-backend`; GitHub Actions run #51367128922 passed on the latest code-bearing commit. A subsequent documentation-only commit is present; changes remain in draft PR #3 and are not merged to `main`.
 
 ## 1. Repository Foundation
 
@@ -28,7 +28,7 @@
 | `GET /ready` | Implemented; process-only check |
 | `GET /version` | Implemented |
 | `GET /api/v1/system/status` | Implemented |
-| Automated test cases | Passed in GitHub Actions run #51366451229 (backend migration and tests) |
+| Automated test cases | Passed in GitHub Actions run #51367128922 (backend migration and tests) |
 | Database / SQLAlchemy / Alembic | Implemented on Phase 1 branch; SQLite migration applied successfully in CI |
 | Authentication / Authorization | Basic Argon2/JWT authentication and workspace-level authorization implemented; production hardening remains |
 | User, Workspace and Project APIs | Basic registration, login, current-user, workspace and project APIs implemented on Phase 1 branch |
@@ -57,7 +57,7 @@
 | Live web research connector | Not implemented |
 | Background sync / webhook processing | Not implemented |
 | Docker / production deployment | Not implemented |
-| CI workflow | Implemented; migration, backend tests and frontend production build passed in run #51366451229 |
+| CI workflow | Implemented; migration, backend tests and frontend production build passed in run #51367128922 |
 | Monitoring and audit pipeline | Not implemented |
 
 ## 5. Local Verification
