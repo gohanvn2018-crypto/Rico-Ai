@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     knowledge_db_path: str = "data/rico_knowledge.sqlite3"
     knowledge_api_key: str = ""
+    github_token: str = ""
+    github_allowed_repositories: str = ""
+    github_max_files: int = 200
 
     model_config = SettingsConfigDict(
         env_file="../.env",
