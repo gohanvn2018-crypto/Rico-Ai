@@ -3,7 +3,7 @@
 **Document ID:** RICO-STATUS-001  
 **Version:** 0.1.0  
 **Last reviewed:** 2026-12-23  
-**Overall status:** Foundation scaffold created; runtime verification pending.
+**Overall status:** Phase 1 core backend implemented on `feature/phase1-core-backend`; GitHub Actions run #51367128922 passed on the latest code-bearing commit. A subsequent documentation-only commit is present; changes remain in draft PR #3 and are not merged to `main`.
 
 ## 1. Repository Foundation
 
@@ -28,10 +28,10 @@
 | `GET /ready` | Implemented; process-only check |
 | `GET /version` | Implemented |
 | `GET /api/v1/system/status` | Implemented |
-| Automated test cases | Passed in GitHub Actions run #2 (backend test job successful) |
-| Database / SQLAlchemy / Alembic | Not implemented |
-| Authentication / Authorization | Not implemented |
-| User, Workspace and Project APIs | Not implemented |
+| Automated test cases | Passed in GitHub Actions run #51367128922 (backend migration and tests) |
+| Database / SQLAlchemy / Alembic | Implemented on Phase 1 branch; SQLite migration applied successfully in CI |
+| Authentication / Authorization | Basic Argon2/JWT authentication and workspace-level authorization implemented; production hardening remains |
+| User, Workspace and Project APIs | Basic registration, login, current-user, workspace and project APIs implemented on Phase 1 branch |
 | AI model provider / Agent orchestration | Not implemented |
 | Research, Coding and Knowledge Agents | Not implemented |
 
@@ -57,7 +57,7 @@
 | Live web research connector | Not implemented |
 | Background sync / webhook processing | Not implemented |
 | Docker / production deployment | Not implemented |
-| CI workflow | Not implemented |
+| CI workflow | Implemented; migration, backend tests and frontend production build passed in run #51367128922 |
 | Monitoring and audit pipeline | Not implemented |
 
 ## 5. Local Verification
@@ -73,6 +73,7 @@ python -m venv .venv
 python -m pip install --upgrade pip
 pip install -e ".[dev]"
 Copy-Item ..\.env.example ..\.env
+alembic upgrade head
 pytest
 uvicorn app.main:app --reload
 ```
@@ -98,16 +99,16 @@ The commands above remain the local verification instructions. The successful CI
 
 ## 6. Next Implementation Order
 
-1. Run backend tests and frontend production build; fix any failures.
-2. Implement database session, SQLAlchemy models and Alembic migrations.
-3. Implement authentication and resource-level authorization.
-4. Implement Workspace and Project CRUD APIs.
-5. Connect frontend forms and project views to real APIs.
+1. Complete production authentication hardening: rate limiting, email verification, password reset, refresh-token rotation and MFA decisions.
+2. Add workspace member invitations and role-management APIs.
+3. Add PostgreSQL integration tests and production database operations.
+4. Connect frontend authentication, workspace and project views to the real APIs.
+5. Add structured API error handling, audit events and security tests.
 6. Add model-provider abstraction with secret-safe configuration.
 7. Add a controlled chat endpoint and approval boundary.
 8. Implement Research and Knowledge workflows with source provenance.
-9. Add GitHub read-only integration before any write capabilities.
-10. Add CI, security tests, deployment and operational monitoring.
+9. Review and merge the existing GitHub knowledge and read-only connector PRs after separate verification.
+10. Add deployment, backup, monitoring and operational recovery.
 
 ## 7. Release Rule
 

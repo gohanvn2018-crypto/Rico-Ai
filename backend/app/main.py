@@ -1,15 +1,20 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
+from app.api.v1.auth import router as auth_router
+from app.api.v1.projects import router as projects_router
 from app.api.v1.system import router as system_router
+from app.api.v1.workspaces import router as workspaces_router
 from app.core.config import get_settings
+from app.db.session import SessionLocal
 
 settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="Rico AI API foundation. Planned modules are not enabled until implemented.",
+    description="Rico AI core backend. Features are enabled only after implementation and verification.",
 )
 
 app.add_middleware(
@@ -28,9 +33,12 @@ def health() -> dict[str, str]:
 
 @app.get("/ready", tags=["Operations"])
 def readiness() -> dict[str, str]:
-    # This checks application process readiness only. Database readiness
-    # will be added when the database module is implemented.
-    return {"status": "ready", "checks": "application-only"}
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Database readiness check failed.") from exc
+    return {"status": "ready", "checks": "application-and-database"}
 
 
 @app.get("/version", tags=["Operations"])
@@ -39,3 +47,6 @@ def version() -> dict[str, str]:
 
 
 app.include_router(system_router, prefix="/api/v1/system")
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(workspaces_router, prefix="/api/v1")
+app.include_router(projects_router, prefix="/api/v1")
