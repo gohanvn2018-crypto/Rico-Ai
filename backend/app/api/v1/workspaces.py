@@ -42,8 +42,11 @@ def update_workspace(workspace_id: str, payload: WorkspaceUpdate, user: User = D
     workspace = db.get(Workspace, workspace_id)
     if workspace is None:
         raise HTTPException(status_code=404, detail="Workspace not found.")
-    for field, value in payload.model_dump(exclude_unset=True).items():
-        setattr(workspace, field, value.strip() if field == "name" and value is not None else value)
+    changes = payload.model_dump(exclude_unset=True)
+    if "name" in changes and changes["name"] is None:
+        raise HTTPException(status_code=422, detail="Workspace name cannot be null.")
+    for field, value in changes.items():
+        setattr(workspace, field, value)
     db.commit()
     db.refresh(workspace)
     return workspace
