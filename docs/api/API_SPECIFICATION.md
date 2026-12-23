@@ -843,7 +843,18 @@ API được xem là đáp ứng đặc tả khi:
 
 # 28. IMPLEMENTATION STATUS
 
-Các endpoint trong tài liệu này là thiết kế dự kiến.
+Các endpoint trong tài liệu này là thiết kế dự kiến, ngoại trừ các endpoint foundation được liệt kê dưới đây.
+
+### Foundation endpoints hiện có trong mã nguồn
+
+| Method | Full path | Trạng thái |
+|---|---|---|
+| GET | /health | Implemented; chưa có database check |
+| GET | /ready | Implemented; chỉ kiểm tra process readiness |
+| GET | /version | Implemented |
+| GET | /api/v1/system/status | Implemented |
+
+Các endpoint còn lại vẫn là Planned cho đến khi có mã nguồn và kiểm thử tương ứng.
 
 Khi triển khai, mỗi endpoint phải được cập nhật trạng thái:
 
