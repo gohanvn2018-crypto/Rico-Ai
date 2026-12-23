@@ -11,10 +11,10 @@ def test_health_endpoint() -> None:
     assert response.json()["status"] == "ok"
 
 
-def test_readiness_endpoint_is_explicit_about_scope() -> None:
+def test_readiness_endpoint_checks_database() -> None:
     response = client.get("/ready")
     assert response.status_code == 200
-    assert response.json()["checks"] == "application-only"
+    assert response.json()["checks"] == "application-and-database"
 
 
 def test_system_status_endpoint() -> None:

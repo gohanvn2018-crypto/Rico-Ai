@@ -1,0 +1,29 @@
+def create_user(client, email):
+    response = client.post("/api/v1/auth/register", json={"email": email, "password": "correct-horse-battery-12"})
+    assert response.status_code == 201
+    return response.json()["access_token"]
+
+
+def test_workspace_and_project_lifecycle(client):
+    token = create_user(client, "owner@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    workspace_response = client.post("/api/v1/workspaces", headers=headers, json={"name": "Rico Workspace", "description": "Core project space"})
+    assert workspace_response.status_code == 201
+    workspace = workspace_response.json()
+    assert client.get("/api/v1/workspaces", headers=headers).json()[0]["id"] == workspace["id"]
+    project_response = client.post(f"/api/v1/workspaces/{workspace['id']}/projects", headers=headers, json={"name": "Rico Audio"})
+    assert project_response.status_code == 201
+    project = project_response.json()
+    assert project["workspace_id"] == workspace["id"]
+    assert client.get(f"/api/v1/projects/{project['id']}", headers=headers).status_code == 200
+    assert client.patch(f"/api/v1/projects/{project['id']}", headers=headers, json={"status": "paused"}).json()["status"] == "paused"
+
+
+def test_workspace_data_is_not_visible_to_another_user(client):
+    owner_token = create_user(client, "owner2@example.com")
+    other_token = create_user(client, "other@example.com")
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    other_headers = {"Authorization": f"Bearer {other_token}"}
+    workspace = client.post("/api/v1/workspaces", headers=owner_headers, json={"name": "Private"}).json()
+    response = client.get(f"/api/v1/workspaces/{workspace['id']}", headers=other_headers)
+    assert response.status_code == 404
