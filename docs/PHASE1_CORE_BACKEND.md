@@ -1,6 +1,6 @@
 # Phase 1 — Core Backend
 
-**Status:** Implemented on a review branch; awaiting CI verification and review.  
+**Status:** Implemented on a review branch; GitHub Actions run #51366451229 passed; awaiting review and merge.  
 **Branch:** `feature/phase1-core-backend`  
 **Base:** `main` at the reviewed foundation commit.
 
@@ -52,6 +52,10 @@ uvicorn app.main:app --reload
 The API docs are available at `http://127.0.0.1:8000/docs`. Configure the frontend separately using its existing Vite workflow.
 
 For PostgreSQL, set `DATABASE_URL` to a SQLAlchemy URL using the psycopg 3 dialect, for example `postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME`. Do not put production credentials in the repository.
+
+## Verification evidence
+
+GitHub Actions run [#51366451229](https://github.com/gohanvn2018-crypto/Rico-Ai/actions/runs/51366451229) completed successfully on commit `ba8b635f4e3f97a52264a2750118a6364a772bc5`. The backend job installed dependencies, applied Alembic migrations and passed pytest. The frontend job installed dependencies and completed the production build. This verifies CI on the draft PR branch; it does not prove deployment on the user's PC or a production PostgreSQL service.
 
 ## Explicit limitations — not delivered by this phase
 
