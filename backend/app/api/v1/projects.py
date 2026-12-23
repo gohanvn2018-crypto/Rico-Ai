@@ -44,8 +44,11 @@ def update_project(project_id: str, payload: ProjectUpdate, user: User = Depends
     membership = get_workspace_member(db, project.workspace_id, user.id)
     if membership.role not in {"owner", "admin", "developer"}:
         raise HTTPException(status_code=403, detail="Project update permission required.")
-    for field, value in payload.model_dump(exclude_unset=True).items():
-        setattr(project, field, value.strip() if field == "name" and value is not None else value)
+    changes = payload.model_dump(exclude_unset=True)
+    if any(field in changes and changes[field] is None for field in ("name", "status")):
+        raise HTTPException(status_code=422, detail="Project name and status cannot be null.")
+    for field, value in changes.items():
+        setattr(project, field, value)
     db.commit()
     db.refresh(project)
     return project
