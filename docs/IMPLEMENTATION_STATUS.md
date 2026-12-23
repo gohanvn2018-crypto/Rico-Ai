@@ -1,114 +1,96 @@
 # RICO AI – IMPLEMENTATION STATUS
 
-**Document ID:** RICO-STATUS-001  
-**Version:** 0.1.0  
 **Last reviewed:** 2026-12-23  
-**Overall status:** Foundation scaffold created; runtime verification pending.
+**Target branch:** `feature/codebase-indexing-foundation`  
+**Overall status:** Persistent lexical index, bounded GitHub snapshot indexing and read-only branch/tag/recent-commit discovery implemented; latest CI verification pending.
 
-## 1. Repository Foundation
+## 1. Product decisions
 
-| Item | Status | Evidence |
+| Decision | Confirmed scope |
+|---|---|
+| Source coverage | Public GitHub plus private repositories explicitly authorized by their owners |
+| Knowledge strategy | Persistent indexing, version-aware provenance and retrieval |
+| Expertise | All IT disciplines; software engineering is the first implementation track |
+
+These are product goals, not claims that all sources or domains are already integrated.
+
+## 2. Implemented in this branch
+
+| Capability | Status | Evidence |
 |---|---|---|
-| Documentation paths normalized | Complete | Canonical `docs/` tree |
-| README links corrected | Complete | Root `README.md` |
-| Modular Monolith folder specification | Complete as design | `docs/architecture/FOLDER_SPECIFICATION.md` |
-| API prefix convention clarified | Complete as design | `docs/api/API_SPECIFICATION.md` |
-| Git ignore rules | Created | `.gitignore` |
-| Environment template | Created | `.env.example` |
+| Deterministic line-based chunker with overlap | Implemented | `backend/app/knowledge/chunker.py` |
+| Provenance-aware document/chunk models | Implemented | `backend/app/knowledge/models.py` |
+| Persistent SQLite storage and FTS5 lexical retrieval | Implemented | `backend/app/knowledge/store.py` |
+| Knowledge ingestion/search API with API-key gate | Implemented | `backend/app/api/v1/knowledge.py` |
+| GitHub repository allow-list and read-only token configuration | Implemented | `backend/app/core/config.py` |
+| Default-branch snapshot collector pinned to commit SHA | Implemented | `backend/app/github/collector.py` |
+| File filtering, byte/file limits, UTF-8 validation | Implemented | `backend/app/github/collector.py` |
+| GitHub indexing API | Implemented; local gate required | `backend/app/api/v1/github.py` |
+| Branch, tag and bounded recent-commit metadata discovery | Implemented; read-only | `GET /api/v1/github/repositories/{owner}/{name}/refs` |
+| Rate-limit exhaustion surfaced explicitly | Implemented | `backend/app/github/collector.py` |
+| Unit tests for index, collector and reference discovery | Added; execution pending | `backend/tests/` |
+| Architecture and phase documents | Added | `docs/architecture/` |
 
-## 2. Backend
+## 3. API surface
 
-| Capability | Status |
-|---|---|
-| Python project metadata | Created |
-| FastAPI application entry point | Created |
-| Environment settings | Created |
-| CORS configuration | Created |
-| `GET /health` | Implemented in scaffold |
-| `GET /ready` | Implemented; process-only check |
-| `GET /version` | Implemented |
-| `GET /api/v1/system/status` | Implemented |
-| Automated test cases | Passed in GitHub Actions run #2 (backend test job successful) |
-| Database / SQLAlchemy / Alembic | Not implemented |
-| Authentication / Authorization | Not implemented |
-| User, Workspace and Project APIs | Not implemented |
-| AI model provider / Agent orchestration | Not implemented |
-| Research, Coding and Knowledge Agents | Not implemented |
+- `POST /api/v1/knowledge/documents` — index caller-supplied document text.
+- `GET /api/v1/knowledge/search?q=...` — search indexed chunks.
+- `GET /api/v1/github/repositories/{owner}/{name}/refs?commit_limit=20` — list bounded branch, tag and recent-commit metadata.
+- `POST /api/v1/github/repositories/{owner}/{name}/index` — read and index an allow-listed repository's default branch.
 
-## 3. Frontend
+Knowledge and GitHub endpoints require `X-API-Key`. GitHub acquisition additionally requires the repository to be listed in `RICO_GITHUB_ALLOWED_REPOSITORIES`. Configure `GITHUB_TOKEN` only as a fine-grained read-only token for repositories the owner explicitly authorizes.
 
-| Capability | Status |
-|---|---|
-| React + TypeScript + Vite project | Created |
-| Initial responsive workspace shell | Created |
-| Module overview cards | Created; informational only |
-| Backend health status check | Implemented in UI |
-| Authentication screens | Not implemented |
-| Real chat and AI responses | Not implemented |
-| Project / knowledge management | Not implemented |
-| GitHub integration UI | Not implemented |
+## 4. Not implemented yet
 
-## 4. Integrations and Operations
+- GitHub App/OAuth installation flow and per-user permission grants.
+- Repository selection UI and account/workspace-specific allow-lists.
+- Paginated enumeration of all branches/tags and complete commit history.
+- Historical revision blob indexing and diff-aware incremental indexing.
+- Webhooks, durable background jobs, retry/resume and rate-limit scheduling.
+- Complete secret scanning, license policy engine and binary/LFS/submodule handling.
+- PostgreSQL, migrations, authentication, audit trail and tenant isolation.
+- Embeddings, vector database and hybrid semantic retrieval.
+- AI provider, chat, agents, code parsing and VS Code MCP/extension.
+- Production deployment, monitoring and backup/restore.
 
-| Capability | Status |
-|---|---|
-| GitHub repository documentation | Available through repository |
-| Runtime GitHub OAuth / GitHub App | Not implemented |
-| Live web research connector | Not implemented |
-| Background sync / webhook processing | Not implemented |
-| Docker / production deployment | Not implemented |
-| CI workflow | Not implemented |
-| Monitoring and audit pipeline | Not implemented |
+## 5. Verification
 
-## 5. Local Verification
+The prior verified CI run passed backend tests and frontend production build for the preceding code revision. This implementation changes the GitHub collector, API and tests; its completion status remains **verification pending** until a new GitHub Actions run succeeds.
 
-Run the following commands from the repository root in separate terminals.
-
-Backend:
+## 6. Local verification (Windows PowerShell)
 
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -e ".[dev]"
-Copy-Item ..\.env.example ..\.env
 pytest
-uvicorn app.main:app --reload
 ```
 
-Frontend:
+Configure local secrets in repository-root `.env` (never commit real values):
 
-```powershell
-cd frontend
-npm install
-npm run build
-npm run dev
+```dotenv
+RICO_KNOWLEDGE_API_KEY=replace-with-a-long-random-secret
+RICO_KNOWLEDGE_DB_PATH=data/rico_knowledge.sqlite3
+RICO_GITHUB_ALLOWED_REPOSITORIES=owner/public-repo,owner/private-repo
+GITHUB_TOKEN=read-only-fine-grained-token
+RICO_GITHUB_MAX_FILES=200
 ```
 
-Expected local addresses:
+Start from `backend` using `uvicorn app.main:app --reload`. The synchronous source-indexing endpoint is intended for small development scans only; do not expose it publicly.
 
-- Frontend: `http://127.0.0.1:5173`
-- Backend: `http://127.0.0.1:8000`
-- Swagger UI: `http://127.0.0.1:8000/docs`
+## 7. Next delivery order
 
-**Verified:** GitHub Actions run [#2](https://github.com/gohanvn2018-crypto/Rico-Ai/actions/runs/51247534755) completed successfully. The backend test job and frontend production build both passed on commit `fbaea0d7c0b8b99fd066e52497a56129d3576327`. The later commit that added the README status link did not change application source; its CI run is separate.
+1. Require green CI for the current implementation.
+2. Add paginated branch/tag/commit discovery and bounded diff-based historical revision indexing.
+3. Add resumable background indexing jobs and robust rate-limit scheduling.
+4. Replace the temporary shared API key with user/workspace authentication and authorization.
+5. Implement GitHub App installation onboarding with read-only permissions.
+6. Add PostgreSQL, migrations, embeddings and hybrid retrieval.
+7. Add AI provider/chat, agents and approval-gated developer tools.
+8. Expand domain-specific corpora and evaluations to all IT disciplines.
 
-The commands above remain the local verification instructions. The successful CI run does not prove the application has been manually launched on the user's Windows machine.
+## 8. Release rule
 
-## 6. Next Implementation Order
-
-1. Run backend tests and frontend production build; fix any failures.
-2. Implement database session, SQLAlchemy models and Alembic migrations.
-3. Implement authentication and resource-level authorization.
-4. Implement Workspace and Project CRUD APIs.
-5. Connect frontend forms and project views to real APIs.
-6. Add model-provider abstraction with secret-safe configuration.
-7. Add a controlled chat endpoint and approval boundary.
-8. Implement Research and Knowledge workflows with source provenance.
-9. Add GitHub read-only integration before any write capabilities.
-10. Add CI, security tests, deployment and operational monitoring.
-
-## 7. Release Rule
-
-A feature is complete only when its implementation exists, relevant tests have been executed successfully, authorization and error paths have been checked, and documentation is updated. A created file or a planned design alone is not completion.
+A feature is complete only when code, tests, security/error-path checks, documentation and successful CI evidence all exist. A committed implementation with pending CI is **implemented, verification pending**, not complete.

@@ -49,6 +49,9 @@ Rico AI bắt đầu bằng kiến trúc **Modular Monolith**.
 
 - [Product Specification](docs/product/PRODUCT_SPECIFICATION.md)
 - [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [Codebase Knowledge Index](docs/architecture/CODEBASE_KNOWLEDGE_INDEX.md)
+- [GitHub Intelligence](docs/architecture/GITHUB_INTELLIGENCE.md)
+- [Implementation Phases](docs/architecture/IMPLEMENTATION_PHASES.md)
 - [Folder Specification](docs/architecture/FOLDER_SPECIFICATION.md)
 - [Real-Time Context & Knowledge](docs/architecture/REAL_TIME_CONTEXT_KNOWLEDGE.md)
 - [API Specification](docs/api/API_SPECIFICATION.md)
