@@ -129,99 +129,67 @@ code .
 
 ## 3.2. Thiết lập Backend
 
-Tạo môi trường ảo:
-
-```bash
-cd backend
-python -m venv .venv
-```
-
-Kích hoạt môi trường ảo trên Windows PowerShell:
+Mở terminal PowerShell trong VS Code tại thư mục repository:
 
 ```powershell
+cd backend
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-Cập nhật pip:
-
-```bash
 python -m pip install --upgrade pip
-```
-
-Cài đặt các thư viện sau khi có file requirements.txt:
-
-```bash
-pip install -r requirements.txt
-```
-
-Chạy backend:
-
-```bash
+pip install -e ".[dev]"
+Copy-Item ..\.env.example ..\.env
 uvicorn app.main:app --reload
 ```
 
-Địa chỉ phát triển mặc định:
+Nếu PowerShell chặn kích hoạt môi trường ảo, có thể chạy trực tiếp executable trong môi trường ảo:
 
-```text
-http://127.0.0.1:8000
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Tài liệu API:
+Backend mặc định chạy tại `http://127.0.0.1:8000`.
 
-```text
-http://127.0.0.1:8000/docs
-```
+- Health: `http://127.0.0.1:8000/health`
+- Readiness: `http://127.0.0.1:8000/ready`
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- System status: `http://127.0.0.1:8000/api/v1/system/status`
+
+Readiness hiện chỉ kiểm tra tiến trình ứng dụng; chưa kiểm tra database vì module database chưa được triển khai.
 
 ## 3.3. Thiết lập Frontend
 
-Truy cập thư mục frontend:
+Mở terminal PowerShell thứ hai tại thư mục repository:
 
-```bash
+```powershell
 cd frontend
-```
-
-Cài đặt dependencies:
-
-```bash
 npm install
-```
-
-Chạy môi trường phát triển:
-
-```bash
 npm run dev
 ```
 
-Frontend sử dụng địa chỉ do công cụ phát triển hiển thị trong terminal.
+Vite mặc định chạy tại `http://127.0.0.1:5173`. Giao diện hiện tại kiểm tra endpoint health của Backend và hiển thị trạng thái kết nối. Các Agent và chức năng AI vẫn là module dự kiến, chưa được kích hoạt.
 
 ## 3.4. Cấu hình môi trường
 
-Tạo file:
+Repository cung cấp file `.env.example` ở thư mục gốc. Sao chép thành `.env`:
 
-```text
-.env.example
+```powershell
+Copy-Item .env.example .env
 ```
 
-Nội dung mẫu:
+Cấu hình mẫu:
 
 ```env
+APP_NAME=Rico AI API
 APP_ENV=development
-APP_HOST=127.0.0.1
-APP_PORT=8000
-
-DATABASE_URL=sqlite:///./rico_ai.db
-
-OPENAI_API_KEY=
-
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
-
-CORS_ORIGINS=http://localhost:5173
+APP_VERSION=0.1.0
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Tạo file `.env` từ mẫu và điền cấu hình phù hợp.
+Backend đọc cấu hình từ file `.env` ở thư mục gốc khi chạy từ thư mục `backend`. Frontend sử dụng API URL mặc định `http://127.0.0.1:8000`; nếu cần thay đổi, cấu hình biến `VITE_API_BASE_URL` trong file môi trường đặt trong thư mục `frontend`.
 
-Không commit file `.env` chứa thông tin xác thực lên GitHub.
+Không commit file `.env` thực tế hoặc thông tin xác thực lên GitHub. File `.env.example` chỉ được chứa giá trị mẫu không nhạy cảm.
 
 # 4. QUY TẮC TỔ CHỨC MÃ NGUỒN
 
