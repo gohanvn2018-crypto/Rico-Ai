@@ -60,6 +60,7 @@ Rico-Ai/
 │       ├── lib/
 │       └── styles/
 ├── docs/
+│   ├── IMPLEMENTATION_STATUS.md
 │   ├── ROADMAP.md
 │   ├── api/
 │   │   └── API_SPECIFICATION.md
@@ -86,7 +87,7 @@ Rico-Ai/
 |---|---|
 | `backend/` | Backend application và business logic |
 | `frontend/` | Giao diện người dùng |
-| `docs/` | Tài liệu sản phẩm và kỹ thuật |
+| `docs/` | Tài liệu sản phẩm, kỹ thuật và trạng thái triển khai |
 | `scripts/` | Script phát triển, kiểm tra và bảo trì |
 | `.github/` | CI/CD và repository automation |
 | `.env.example` | Danh sách biến môi trường mẫu, không chứa secret |
