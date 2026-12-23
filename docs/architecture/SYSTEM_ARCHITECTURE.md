@@ -120,6 +120,18 @@ flowchart TB
 | Data | PostgreSQL, File Storage | Lưu trữ dữ liệu |
 | Integration | GitHub, Web, AI Providers | Kết nối hệ thống ngoài |
 
+## 3.3. Cấu trúc triển khai chuẩn
+
+Backend được tổ chức theo Modular Monolith trong thư mục `backend/app`. Các miền nghiệp vụ nằm trong `modules/`; API routers nằm trong `api/v1/`; cấu hình, logging và xử lý lỗi nằm trong `core/`; kết nối dữ liệu và migration nằm trong `db/`; adapter dịch vụ ngoài nằm trong `integrations/`.
+
+Frontend React + TypeScript được tổ chức trong `frontend/src`, chia theo app shell, components dùng chung, features, thư viện API và styles.
+
+Cấu trúc chi tiết và trách nhiệm từng thư mục được quy định tại [Folder Specification](FOLDER_SPECIFICATION.md). Khi tài liệu có khác biệt, System Architecture xác định ranh giới kiến trúc; Folder Specification xác định đường dẫn và trách nhiệm thư mục cụ thể.
+
+## 3.4. API Versioning
+
+Tất cả API nghiệp vụ được đặt dưới prefix `/api/v1`. Ví dụ endpoint `/auth/login` trong API Specification có đường dẫn đầy đủ là `/api/v1/auth/login`. Health/readiness endpoints có thể nằm ngoài prefix để phục vụ kiểm tra vận hành.
+
 # 4. KIẾN TRÚC BACKEND
 
 ## 4.1. Công nghệ
