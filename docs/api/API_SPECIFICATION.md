@@ -76,6 +76,9 @@ Tài liệu bao gồm:
 
 ## 2.2. API Base URL
 
+**Quy tắc ghép đường dẫn:** Các endpoint trong những bảng bên dưới được ghi dưới dạng suffix, ví dụ `/auth/login`. Đường dẫn đầy đủ được ghép với prefix `/api/v1`, do đó endpoint đăng nhập là `/api/v1/auth/login`. Các endpoint vận hành như `/health`, `/ready` và `/version` có thể được đặt ngoài prefix phiên bản.
+
+
 Môi trường phát triển:
 
 ```text
