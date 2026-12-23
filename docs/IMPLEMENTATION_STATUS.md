@@ -2,7 +2,7 @@
 
 **Last reviewed:** 2026-12-23  
 **Target branch:** `feature/codebase-indexing-foundation`  
-**Overall status:** Foundation plus first persistent lexical indexing slice committed; CI verification pending.
+**Overall status:** Persistent lexical index and bounded read-only GitHub default-branch collector implemented; CI verification pending.
 
 ## 1. Product decisions
 
@@ -20,40 +20,40 @@ These are product goals, not claims that all sources or domains are already inte
 |---|---|---|
 | Deterministic line-based chunker with overlap | Implemented | `backend/app/knowledge/chunker.py` |
 | Provenance-aware document/chunk models | Implemented | `backend/app/knowledge/models.py` |
-| Persistent SQLite storage | Implemented | `backend/app/knowledge/store.py` |
-| SQLite FTS5 lexical retrieval | Implemented | `backend/app/knowledge/store.py` |
-| Knowledge service | Implemented | `backend/app/knowledge/service.py` |
-| Ingestion and search API | Implemented; opt-in API-key gate | `backend/app/api/v1/knowledge.py` |
-| Environment configuration | Implemented | `backend/app/core/config.py`, `.env.example` |
-| Unit tests | Added; execution pending | `backend/tests/test_knowledge_index.py` |
-| Architecture and phase documents | Added | `docs/architecture/CODEBASE_KNOWLEDGE_INDEX.md`, `IMPLEMENTATION_PHASES.md` |
+| Persistent SQLite storage and FTS5 lexical retrieval | Implemented | `backend/app/knowledge/store.py` |
+| Knowledge ingestion/search API with API-key gate | Implemented | `backend/app/api/v1/knowledge.py` |
+| GitHub repository allow-list and read-only token configuration | Implemented | `backend/app/core/config.py`, `.env.example` |
+| Default-branch snapshot collector pinned to commit SHA | Implemented | `backend/app/github/collector.py` |
+| File filtering, byte/file limits, UTF-8 validation | Implemented | `backend/app/github/collector.py` |
+| GitHub indexing API | Implemented; local gate required | `backend/app/api/v1/github.py` |
+| Unit tests for index and collector | Added; execution pending | `backend/tests/test_knowledge_index.py`, `test_github_collector.py`, `test_github_api.py` |
+| Architecture and phase documents | Added | `docs/architecture/CODEBASE_KNOWLEDGE_INDEX.md`, `GITHUB_INTELLIGENCE.md`, `IMPLEMENTATION_PHASES.md` |
 
-### API surface
+## 3. API surface
 
 - `POST /api/v1/knowledge/documents` — index caller-supplied document text.
 - `GET /api/v1/knowledge/search?q=...` — search indexed chunks.
+- `POST /api/v1/github/repositories/{owner}/{name}/index` — read and index an allow-listed repository's default branch.
 
-Both endpoints require `X-API-Key` and return HTTP 503 until `RICO_KNOWLEDGE_API_KEY` is configured. The API key is only a temporary single-secret gate; it is not production authentication or tenant authorization.
+Knowledge and GitHub indexing endpoints require `X-API-Key`. GitHub acquisition additionally requires the repository to be listed in `RICO_GITHUB_ALLOWED_REPOSITORIES`. Configure `GITHUB_TOKEN` only as a fine-grained read-only token for repositories the owner explicitly authorizes.
 
-## 3. Not implemented yet
+## 4. Not implemented yet
 
-- GitHub App/OAuth and repository permission grants.
-- Automatic public/private repository enumeration and source acquisition.
-- Branch, tag and full commit-history traversal.
-- Incremental sync, webhook ingestion and retry queue.
-- File-type/binary/generated-file filtering and secret scanning at acquisition.
-- PostgreSQL, SQLAlchemy, Alembic and tenant isolation.
+- GitHub App/OAuth installation flow and per-user permission grants.
+- Repository selection UI and account/workspace-specific allow-lists.
+- Branch/tag enumeration, full commit history and diff-aware indexing.
+- Webhooks, incremental sync, background jobs, retry/resume and rate-limit scheduling.
+- Complete secret scanning, license policy engine and binary/LFS/submodule handling.
+- PostgreSQL, migrations, authentication, audit trail and tenant isolation.
 - Embeddings, vector database and hybrid semantic retrieval.
 - AI provider, chat, agents, code parsing and VS Code MCP/extension.
-- Production authentication, audit trail, deployment and monitoring.
+- Production deployment, monitoring and backup/restore.
 
-## 4. Verification
+## 5. Verification
 
-The new tests cover chunk line ranges, overlap, persistence across store instances, source provenance, query handling and empty input. They have been committed but **have not yet been confirmed as passing in GitHub Actions**. Do not treat this branch as CI-green until the run reports success.
+Tests have been committed but have not yet been confirmed as passing in GitHub Actions. The connector has not returned a workflow run for this branch/PR at the time of this update. Do not call this branch CI-green until a successful run is visible.
 
-The previous foundation CI run is not evidence for the new indexing code.
-
-## 5. Local verification (Windows PowerShell)
+## 6. Local verification (Windows PowerShell)
 
 ```powershell
 cd backend
@@ -64,26 +64,29 @@ pip install -e ".[dev]"
 pytest
 ```
 
-To enable the protected knowledge API for local development, set a long random value in the repository-root `.env`:
+Configure local secrets in repository-root `.env` (never commit the real values):
 
 ```dotenv
 RICO_KNOWLEDGE_API_KEY=replace-with-a-long-random-secret
 RICO_KNOWLEDGE_DB_PATH=data/rico_knowledge.sqlite3
+RICO_GITHUB_ALLOWED_REPOSITORIES=owner/public-repo,owner/private-repo
+GITHUB_TOKEN=read-only-fine-grained-token
+RICO_GITHUB_MAX_FILES=200
 ```
 
-Then start the API from `backend` with `uvicorn app.main:app --reload`. Never commit the real API key or expose this temporary API outside a trusted local development environment.
+Start from `backend` using `uvicorn app.main:app --reload`. The current synchronous GitHub endpoint is intended for small development scans only; do not expose it publicly.
 
-## 6. Next delivery order
+## 7. Next delivery order
 
-1. Verify/fix this branch's backend and frontend CI.
-2. Add ingestion file policy, size limits, binary/generated-file exclusions and secret scanning.
-3. Implement GitHub App authorization and read-only repository acquisition.
-4. Add immutable revision snapshots and incremental synchronization.
-5. Add PostgreSQL, migrations, users/workspaces and resource-level authorization.
-6. Add embeddings and hybrid retrieval after lexical indexing is stable.
+1. Run and fix backend tests and frontend build; require green CI.
+2. Replace the temporary shared API key with user/workspace authentication and authorization.
+3. Implement GitHub App installation onboarding with read-only permissions.
+4. Add resumable background indexing jobs and robust rate-limit handling.
+5. Add branch/tag/commit history and incremental synchronization.
+6. Add PostgreSQL, migrations, embeddings and hybrid retrieval.
 7. Add AI provider/chat, agents and approval-gated developer tools.
-8. Expand domain-specific corpora and evaluation to all IT disciplines.
+8. Expand domain-specific corpora and evaluations to all IT disciplines.
 
-## 7. Release rule
+## 8. Release rule
 
 A feature is complete only when code, tests, security/error-path checks, documentation and successful CI evidence all exist. A committed implementation with pending CI is **implemented, verification pending**, not complete.
