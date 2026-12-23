@@ -24,7 +24,7 @@ def make_client():
         if path == "/repos/acme/demo/git/blobs/blob1":
             return httpx.Response(200, json={
                 "encoding": "base64",
-                "content": base64.b64encode(b"def hello():\\n    pass\\n").decode(),
+                "content": base64.b64encode(b"def hello():\n    pass\n").decode(),
             })
         if path == "/repos/acme/demo/branches":
             return httpx.Response(200, json=[{"name": "main", "commit": {"sha": "deadbeef"}}])
@@ -34,7 +34,7 @@ def make_client():
             return httpx.Response(200, json=[{
                 "sha": "deadbeef",
                 "html_url": "https://github.com/acme/demo/commit/deadbeef",
-                "commit": {"message": "Initial commit\\nmore detail", "committer": {"date": "2026-12-23T00:00:00Z"}},
+                "commit": {"message": "Initial commit\nmore detail", "committer": {"date": "2026-12-23T00:00:00Z"}},
             }])
         raise AssertionError(f"Unexpected request: {request.url}")
 
