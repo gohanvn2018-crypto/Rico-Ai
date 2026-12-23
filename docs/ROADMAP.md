@@ -111,8 +111,8 @@ Các công nghệ có thể được điều chỉnh theo kết quả thử nghi
 - [x] Cấu hình Alembic.
 - [x] Xây dựng Authentication (basic email/password + JWT; hardening còn lại được ghi nhận riêng).
 - [x] Xây dựng User Management (registration/login/current-user).
-- [x] Xây dựng Workspace Management (basic CRUD; member administration chưa triển khai).
-- [x] Xây dựng Project Management (basic CRUD; delete chưa triển khai).
+- [x] Xây dựng Workspace Management (basic create/read/update/list; delete và member administration chưa triển khai).
+- [x] Xây dựng Project Management (basic create/read/update/list; delete chưa triển khai).
 - [ ] Xây dựng API Error Handling.
 - [x] Tích hợp Swagger UI.
 - [x] Viết Unit Tests.

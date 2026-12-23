@@ -27,3 +27,12 @@ def test_workspace_data_is_not_visible_to_another_user(client):
     workspace = client.post("/api/v1/workspaces", headers=owner_headers, json={"name": "Private"}).json()
     response = client.get(f"/api/v1/workspaces/{workspace['id']}", headers=other_headers)
     assert response.status_code == 404
+
+
+def test_workspace_and_project_names_cannot_be_blank(client):
+    token = create_user(client, "blank-check@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.post("/api/v1/workspaces", headers=headers, json={"name": "   "}).status_code == 422
+    workspace = client.post("/api/v1/workspaces", headers=headers, json={"name": "Valid"}).json()
+    response = client.post(f"/api/v1/workspaces/{workspace['id']}/projects", headers=headers, json={"name": "   "})
+    assert response.status_code == 422
