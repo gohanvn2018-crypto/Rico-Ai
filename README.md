@@ -57,7 +57,17 @@ Rico AI bắt đầu bằng kiến trúc **Modular Monolith**.
 - [Development Roadmap](docs/ROADMAP.md)
 - [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 
-## 5. Nguyên tắc an toàn và chất lượng
+## 5. Tích hợp VS Code
+
+- [Hướng dẫn tích hợp Rico AI vào VS Code](docs/IDE_INTEGRATION.md)
+- Agent Skill cho Codex: `.agents/skills/rico-research/SKILL.md`
+- Agent Skill cho GitHub Copilot: `.github/skills/rico-research/SKILL.md`
+- Ngữ cảnh Gemini CLI: `GEMINI.md`
+- Hướng dẫn chung cho agent: `AGENTS.md`
+
+Lưu ý: các tệp này cung cấp workflow và chỉ dẫn cho AI agent; chúng không tự tạo MCP server hay kết nối plugin runtime của ChatGPT.
+
+## 6. Nguyên tắc an toàn và chất lượng
 
 - Ưu tiên nguồn chính thức và ghi nhận nguồn gốc dữ liệu.
 - Phân biệt dữ liệu đã xác minh, dữ liệu cache và dữ liệu lỗi thời.
