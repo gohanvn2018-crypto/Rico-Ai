@@ -1,0 +1,163 @@
+import base64
+import binascii
+import re
+from datetime import datetime, timezone
+from pathlib import PurePosixPath
+from typing import Any
+
+import httpx
+
+from app.knowledge.models import SourceDocument
+from app.knowledge.service import KnowledgeIndex
+
+_REPOSITORY_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
+_ALLOWED_SUFFIXES = {
+    ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+    ".java", ".kt", ".kts", ".go", ".rs", ".c", ".h", ".cpp", ".hpp",
+    ".cs", ".php", ".rb", ".swift", ".scala", ".sql", ".sh", ".ps1",
+    ".yaml", ".yml", ".toml", ".ini", ".md", ".mdx", ".rst", ".txt",
+    ".html", ".css", ".scss", ".json", ".xml", ".gradle", ".dart",
+}
+_EXCLUDED_PARTS = {
+    ".git", "node_modules", "vendor", "dist", "build", "coverage",
+    "__pycache__", ".venv", "venv", "target", "bin", "obj",
+}
+_SENSITIVE_NAMES = {
+    ".env", ".env.local", ".env.production", "id_rsa", "id_ed25519",
+    "credentials", "secrets", "secret", "token", "authorized_keys",
+}
+_MAX_FILE_BYTES = 256_000
+
+
+class GitHubSourceError(RuntimeError):
+    """Raised when GitHub source acquisition cannot safely complete."""
+
+
+class GitHubSourceCollector:
+    """Collect text files from one explicitly allow-listed repository at a pinned commit."""
+
+    def __init__(
+        self,
+        index: KnowledgeIndex,
+        allowed_repositories: set[str],
+        token: str = "",
+        client: httpx.Client | None = None,
+        max_files: int = 200,
+        max_file_bytes: int = _MAX_FILE_BYTES,
+    ):
+        self.index = index
+        self.allowed_repositories = {name.lower() for name in allowed_repositories}
+        self.token = token
+        self.client = client or httpx.Client(
+            base_url="https://api.github.com",
+            timeout=httpx.Timeout(20.0, connect=5.0),
+            follow_redirects=False,
+            headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+        )
+        self.max_files = max(1, min(max_files, 500))
+        self.max_file_bytes = max(1, min(max_file_bytes, _MAX_FILE_BYTES))
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.token}"} if self.token else {}
+
+    def _get_json(self, path: str) -> dict[str, Any]:
+        response = self.client.get(path, headers=self._headers())
+        if response.status_code == 404:
+            raise GitHubSourceError("Repository or source object was not found, or access was not granted.")
+        if response.status_code in (401, 403):
+            raise GitHubSourceError("GitHub denied access. Check token permissions and API rate limits.")
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict):
+            raise GitHubSourceError("GitHub returned an unexpected response.")
+        return payload
+
+    @staticmethod
+    def _is_indexable(path: str) -> bool:
+        candidate = PurePosixPath(path)
+        lowered_parts = {part.lower() for part in candidate.parts}
+        name = candidate.name.lower()
+        if lowered_parts & _EXCLUDED_PARTS or name in _SENSITIVE_NAMES:
+            return False
+        if name.startswith(".env") or name.endswith((".pem", ".key", ".p12", ".pfx")):
+            return False
+        return candidate.suffix.lower() in _ALLOWED_SUFFIXES
+
+    def collect(self, repository: str) -> dict[str, int | str]:
+        if not _REPOSITORY_RE.fullmatch(repository):
+            raise GitHubSourceError("Repository must use owner/name format.")
+        if repository.lower() not in self.allowed_repositories:
+            raise GitHubSourceError("Repository is not allow-listed. Explicitly authorize it before indexing.")
+
+        repo_data = self._get_json(f"/repos/{repository}")
+        default_branch = repo_data.get("default_branch")
+        if not isinstance(default_branch, str) or not default_branch:
+            raise GitHubSourceError("Repository metadata does not include a default branch.")
+
+        commit_data = self._get_json(f"/repos/{repository}/commits/{default_branch}")
+        revision = commit_data.get("sha")
+        tree_sha = (commit_data.get("commit") or {}).get("tree", {}).get("sha")
+        if not isinstance(revision, str) or not isinstance(tree_sha, str):
+            raise GitHubSourceError("Could not resolve the repository branch to an immutable commit.")
+
+        tree_data = self._get_json(f"/repos/{repository}/git/trees/{tree_sha}?recursive=1")
+        if tree_data.get("truncated"):
+            raise GitHubSourceError("Repository tree is too large for a safe complete scan; split indexing into subtrees.")
+        entries = tree_data.get("tree")
+        if not isinstance(entries, list):
+            raise GitHubSourceError("GitHub returned an invalid repository tree.")
+
+        license_id = (repo_data.get("license") or {}).get("spdx_id")
+        indexed_files = skipped_files = chunks = 0
+        for entry in entries:
+            if entry.get("type") != "blob":
+                continue
+            path = entry.get("path")
+            size = entry.get("size")
+            blob_sha = entry.get("sha")
+            if not isinstance(path, str) or not isinstance(size, int) or not isinstance(blob_sha, str):
+                skipped_files += 1
+                continue
+            if not self._is_indexable(path) or size > self.max_file_bytes:
+                skipped_files += 1
+                continue
+            if indexed_files >= self.max_files:
+                skipped_files += 1
+                continue
+
+            blob = self._get_json(f"/repos/{repository}/git/blobs/{blob_sha}")
+            if blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
+                skipped_files += 1
+                continue
+            try:
+                raw = base64.b64decode(blob["content"], validate=False)
+                content = raw.decode("utf-8")
+            except (binascii.Error, UnicodeDecodeError):
+                skipped_files += 1
+                continue
+            if len(raw) > self.max_file_bytes or "\x00" in content:
+                skipped_files += 1
+                continue
+
+            document = SourceDocument(
+                repository=repository,
+                revision=revision,
+                path=path,
+                content=content,
+                source_uri=f"https://github.com/{repository}/blob/{revision}/{path}",
+                license_id=license_id if isinstance(license_id, str) else None,
+                retrieved_at=datetime.now(timezone.utc),
+            )
+            chunks += self.index.ingest(document)
+            indexed_files += 1
+
+        return {
+            "repository": repository,
+            "revision": revision,
+            "indexed_files": indexed_files,
+            "skipped_files": skipped_files,
+            "chunks": chunks,
+        }
+
+    def close(self) -> None:
+        self.client.close()
