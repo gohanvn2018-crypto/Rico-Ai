@@ -6,7 +6,7 @@ class SourceDocument(BaseModel):
     repository: str = Field(min_length=3, max_length=200)
     revision: str = Field(min_length=1, max_length=128)
     path: str = Field(min_length=1, max_length=1024)
-    content: str = Field(min_length=1, max_length=1_000_000)
+    content: str = Field(min_length=0, max_length=1_000_000)
     source_uri: str | None = None
     license_id: str | None = Field(default=None, max_length=100)
     retrieved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
