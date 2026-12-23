@@ -65,10 +65,6 @@ Rico AI bắt đầu bằng kiến trúc **Modular Monolith**.
 - Mặc định ưu tiên quyền đọc; thao tác ghi, xóa hoặc thay đổi quan trọng cần phê duyệt.
 - Không tuyên bố tính năng đã chạy nếu chưa thực thi và kiểm thử.
 
-## 6. Bắt đầu
-
-Hướng dẫn cài đặt và chạy dự án sẽ được duy trì tại [Development Guide](docs/development/DEVELOPMENT_GUIDE.md). Khi mã nguồn nền tảng được bổ sung, README sẽ cập nhật lệnh chạy chính xác theo cấu trúc thực tế.
-
 ## 7. Repository
 
 https://github.com/gohanvn2018-crypto/Rico-Ai
