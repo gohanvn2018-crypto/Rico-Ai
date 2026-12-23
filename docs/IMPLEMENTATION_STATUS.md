@@ -28,7 +28,7 @@
 | `GET /ready` | Implemented; process-only check |
 | `GET /version` | Implemented |
 | `GET /api/v1/system/status` | Implemented |
-| Automated test cases | Authored; execution pending |
+| Automated test cases | Passed in GitHub Actions run #2 (backend test job successful) |
 | Database / SQLAlchemy / Alembic | Not implemented |
 | Authentication / Authorization | Not implemented |
 | User, Workspace and Project APIs | Not implemented |
@@ -92,7 +92,9 @@ Expected local addresses:
 - Backend: `http://127.0.0.1:8000`
 - Swagger UI: `http://127.0.0.1:8000/docs`
 
-The commands above are verification instructions, not evidence that they have already been run. Mark runtime checks complete only after recording their actual results.
+**Verified:** GitHub Actions run [#2](https://github.com/gohanvn2018-crypto/Rico-Ai/actions/runs/51247534755) completed successfully. The backend test job and frontend production build both passed on commit `fbaea0d7c0b8b99fd066e52497a56129d3576327`. The later commit that added the README status link did not change application source; its CI run is separate.
+
+The commands above remain the local verification instructions. The successful CI run does not prove the application has been manually launched on the user's Windows machine.
 
 ## 6. Next Implementation Order
 
