@@ -173,7 +173,7 @@ docs/
     schemas/
       knowledge-record.schema.json
 
-This layout is proposed. Only this plan document is created by the current inventory task; no conversation-derived project records are published in this change.
+This layout is proposed. The current inventory task creates this plan, a normalized JSON Schema, a knowledge index and one sanitized Rico AI project overview based only on verified repository documentation. No raw conversation transcript or unverified Rico Audio details are published.
 
 ## 8. Implementation phases and acceptance criteria
 
@@ -183,11 +183,11 @@ This layout is proposed. Only this plan document is created by the current inven
 - [x] Identify implemented versus planned capabilities.
 - [x] Define safe scope, provenance fields and synchronization authority.
 - [x] Prepare this integration plan.
-- [ ] Review and merge the plan branch.
+- [ ] Review and merge the integration and knowledge bootstrap branch.
 
 ### Phase B — Knowledge export/import contract
-- [ ] Add JSON Schema for the normalized record.
-- [ ] Add sanitized sample records and an index.
+- [x] Add JSON Schema for the normalized record.
+- [x] Add an initial index and one sanitized Rico AI project overview based on verified repository documents.
 - [ ] Add validation, content hashing and duplicate detection.
 - [ ] Add secret/PII screening and quarantine tests.
 Acceptance: valid records pass; invalid, sensitive or ambiguous records are rejected or quarantined.
