@@ -15,7 +15,7 @@
 - Workspace creation, listing, reading and owner/admin updates.
 - Project creation, listing, reading and updates with workspace membership checks.
 - Database-aware readiness check.
-- Tests for authentication, logout invalidation, workspace/project operations and workspace isolation.
+- Tests for authentication, logout invalidation, workspace/project operations, workspace isolation, blank-name validation and null handling for required fields.
 - CI step to apply migrations before backend tests.
 
 ## API endpoints implemented
